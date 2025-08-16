@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Multi-category Expense Tracker</title>
+<style>
+  :root {
+    --bg-light: #f0f4f8;
+    --text-light: #333;
+    --primary: #1e3a8a;
+    --accent: #3b82f6;
+    --danger: #ef4444;
+    --bg-dark: #1a1a2e;
+    --text-dark: #ddd;
+  }
+  body {
+    margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-light);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    transition: background-color 0.4s, color 0.4s;
+    padding: 20px;
+  }
+  body.dark {
+    background-color: var(--bg-dark);
+    color: var(--text-dark);
+  }
+
+  header {
+    width: 100%; max-width: 600px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.2rem;
+  }
+  h1 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  body.dark h1 {
+    color: var(--accent);
+  }
+  button#toggle-theme {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  body.dark button#toggle-theme {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  button#toggle-theme:hover {
+    background-color: var(--primary);
+    color: white;
+  }
+  body.dark button#toggle-theme:hover {
+    background-color: var(--accent);
+    color: var(--bg-dark);
+  }
+
+  main {
+    width: 100%; max-width: 600px;
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: 12px;
+    padding: 1.2rem;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+    transition: background 0.4s;
+  }
+  body.dark main {
+    background: rgba(59, 130, 246, 0.3);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  }
+
+  form {
+    display: flex; flex-wrap: wrap; gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  input[type="text"], input[type="number"], select {
+    padding: 0.6rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 2px solid var(--primary);
+    outline: none;
+    flex: 1 1 150px;
+    transition: border-color 0.3s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+  button#add-expense {
+    background-color: var(--primary);
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    flex: 0 0 130px;
+    transition: background-color 0.3s ease;
+  }
+  button#add-expense:hover {
+    background-color: var(--accent);
+  }
+
+  .filter-group {
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  label {
+    font-weight: 600;
+  }
+  select#filter-category {
+    padding: 0.4rem 0.6rem;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--primary);
+    cursor: pointer;
+  }
+  body.dark select#filter-category {
+    border-color: var(--accent);
+    background-color: transparent;
+    color: var(--text-dark);
+  }
+
+  ul#expense-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  ul#expense-list li {
+    background: white;
+    color: var(--text-light);
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.8rem;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+    transition: background-color 0.3s, color 0.3s;
+  }
+  body.dark ul#expense-list li {
+    background: #222a54;
+    color: var(--text-dark);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  }
+  .expense-info {
+    display: flex; flex-direction: column;
+  }
+  .category {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--primary);
+  }
+  body.dark .category {
+    color: var(--accent);
+  }
+  .amount {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  button.delete-btn {
+    background-color: var(--danger);
+    border: none;
+    color: white;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+  }
+  button.delete-btn:hover {
+    background-color: #b91c1c;
+  }
+
+  .summary {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--primary);
+  }
+  body.dark .summary {
+    border-color: var(--accent);
+  }
+  .summary h3 {
+    margin: 0 0 0.8rem 0;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  body.dark .summary h3 {
+    color: var(--accent);
+  }
+  .summary-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .summary-list li {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Expense Tracker</h1>
+  <button id="toggle-theme">Toggle Dark Mode</button>
+</header>
+<main>
+  <form id="expense-form">
+    <input type="text" id="expense-name" placeholder="Expense name" required />
+    <select id="expense-category" required>
+      <option value="" disabled selected>Category</option>
+      <option value="Food">Food</option>
+      <option value="Rent">Rent</option>
+      <option value="Entertainment">Entertainment</option>
+      <option value="Transport">Transport</option>
+      <option value="Other">Other</option>
+    </select>
+    <input type="number" id="expense-amount" placeholder="Amount" min="0.01" step="0.01" required />
+    <button id="add-expense" type="submit">Add Expense</button>
+  </form>
+
+  <div class="filter-group">
+    <label for="filter-category">Filter by Category:</label>
+    <select id="filter-category">
+      <option value="all" selected>All</option>
+      <option value="Food">Food</option>
+      <option value="Rent">Rent</option>
+      <option value="Entertainment">Entertainment</option>
+      <option value="Transport">Transport</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+
+  <ul id="expense-list"></ul>
+
+  <div class="summary">
+    <h3>Summary</h3>
+    <ul id="summary-list" class="summary-list"></ul>
+  </div>
+</main>
+
+<script>
+  // DOM elements
+  const expenseForm = document.getElementById('expense-form');
+  const expenseName = document.getElementById('expense-name');
+  const expenseCategory = document.getElementById('expense-category');
+  const expenseAmount = document.getElementById('expense-amount');
+  const expenseList = document.getElementById('expense-list');
+  const filterCategory = document.getElementById('filter-category');
+  const summaryList = document.getElementById('summary-list');
+  const toggleThemeBtn = document.getElementById('toggle-theme');
+
+  let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+  let isDark = false;
+
+  // Initialize theme from localStorage
+  if(localStorage.getItem('theme') === 'dark'){
+    document.body.classList.add('dark');
+    isDark = true;
+    toggleThemeBtn.textContent = 'Toggle Light Mode';
+  }
+
+  // Save expenses to localStorage
+  function saveExpenses() {
+    localStorage.setItem('expenses', JSON.stringify(expenses));
+  }
+
+  // Render expenses list based on filter
+  function renderExpenses() {
+    const filter = filterCategory.value;
+    expenseList.innerHTML = '';
+
+    const filteredExpenses = filter === 'all' ? expenses : expenses.filter(e => e.category === filter);
+
+    filteredExpenses.forEach((expense, index) => {
+      const li = document.createElement('li');
+      if(isDark) li.classList.add('dark');
+
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'expense-info';
+
+      const nameCat = document.createElement('div');
+      nameCat.innerHTML = `<span class="category">${expense.category}</span> - ${expense.name}`;
+      infoDiv.appendChild(nameCat);
+
+      const amountSpan = document.createElement('span');
+      amountSpan.className = 'amount';
+      amountSpan.textContent = `$${expense.amount.toFixed(2)}`;
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', () => {
+        expenses.splice(expenses.indexOf(expense), 1);
+        saveExpenses();
+        renderExpenses();
+        renderSummary();
+      });
+
+      li.appendChild(infoDiv);
+      li.appendChild(amountSpan);
+      li.appendChild(deleteBtn);
+      expenseList.appendChild(li);
+    });
+  }
+
+  // Render summary of total per category
+  function renderSummary() {
+    const totals = {};
+    expenses.forEach(exp => {
+      totals[exp.category] = (totals[exp.category] || 0) + exp.amount;
+    });
+
+    summaryList.innerHTML = '';
+    for(const category of ['Food', 'Rent', 'Entertainment', 'Transport', 'Other']){
+      const total = totals[category] || 0;
+      const li = document.createElement('li');
+      li.textContent = `${category}: $${total.toFixed(2)}`;
+      summaryList.appendChild(li);
+    }
+  }
+
+  // Toggle dark mode
+  toggleThemeBtn.addEventListener('click', () => {
+    isDark = !isDark;
+    if(isDark){
+      document.body.classList.add('dark');
+      toggleThemeBtn.textContent = 'Toggle Light Mode';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.body.classList.remove('dark');
+      toggleThemeBtn.textContent = 'Toggle Dark Mode';
+      localStorage.setItem('theme', 'light');
+    }
+    renderExpenses();
+  });
+
+  // Handle new expense submission
+  expenseForm.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const name = expenseName.value.trim();
+    const category = expenseCategory.value;
+    const amount = parseFloat(expenseAmount.value);
+
+    if(!name || !category || isNaN(amount) || amount <= 0){
+      alert('Please enter valid expense details.');
+      return;
+    }
+
+    expenses.push({name, category, amount});
+    saveExpenses();
+    renderExpenses();
+    renderSummary();
+
+    // Clear form
+    expenseName.value = '';
+    expenseCategory.value = '';
+    expenseAmount.value = '';
+  });
+
+  // Filter change handler
+  filterCategory.addEventListener('change', () => {
+    renderExpenses();
+  });
+
+  // Initial rendering
+  renderExpenses();
+  renderSummary();
+</script>
+</body>
+</html>
